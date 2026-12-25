@@ -1,30 +1,25 @@
-FROM node:20-alpine
-
+# syntax=docker/dockerfile:1
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Copy package files
+RUN apk add --no-cache openssl
 COPY package*.json ./
-
-# Install dependencies
 RUN npm ci
-
-# Copy prisma schema early
 COPY prisma ./prisma
-
-# Generate Prisma Client
-RUN npx prisma generate || true
-
-# Copy all remaining source code
+RUN npx prisma generate
 COPY . .
-
-# Build application
 RUN npm run build
 
-# Production dependencies only
-RUN npm ci --only=production
-
-# Expose ports
-EXPOSE 3000 9090
-
-# Start application
-CMD ["npm", "run", "start:prod"]
+FROM node:20-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+RUN apk add --no-cache openssl
+COPY package*.json ./
+RUN npm ci --omit=dev && npm install --no-save prisma@^5.20.0
+COPY --from=builder /app/prisma ./prisma
+RUN npx prisma generate
+COPY --from=builder /app/dist ./dist
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3001/docs >/dev/null || exit 1
+# Sync schema, then start
+CMD ["sh", "-c", "npx prisma db push --skip-generate && node dist/src/main"]

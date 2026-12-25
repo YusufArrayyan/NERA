@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	encode gzip zstd
+
+	@backend path /api/v1/* /socket.io/* /docs /docs/*
+	handle @backend {
+		reverse_proxy backend:3001
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
