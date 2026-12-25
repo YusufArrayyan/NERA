@@ -2,24 +2,16 @@ version: '3.9'
 
 services:
   # PostgreSQL Database
-  postgres:
-    image: postgres:16-alpine
-    container_name: headband-postgres
+  mysql:
+    image: mysql:8.4
+    container_name: headband-mysql
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres_dev
-      POSTGRES_DB: headband_db
-      POSTGRES_INITDB_ARGS: "-c max_connections=200 -c shared_buffers=256MB"
-      POSTGRES_HOST_AUTH_METHOD: trust
+      MYSQL_DATABASE: headband_db
+      MYSQL_ROOT_PASSWORD: mysql_dev
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - mysql_data:/var/lib/mysql
     networks:
       - headband-network
 
@@ -92,7 +84,7 @@ services:
     container_name: headband-backend
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://postgres:postgres_dev@postgres:5432/headband_db
+      DATABASE_URL: mysql://root:mysql_dev@mysql:3306/headband_db
       REDIS_URL: redis://:redis_password_dev@redis:6379
       JWT_SECRET: dev_jwt_secret_key_change_in_production
       LOG_LEVEL: debug
@@ -102,8 +94,8 @@ services:
       - "3000:3001"
       - "9090:9090"
     depends_on:
-      postgres:
-        condition: service_healthy
+      mysql:
+        condition: service_started
       redis:
         condition: service_healthy
     volumes:
@@ -145,14 +137,14 @@ services:
     command: npm run worker
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://headband:headband_password_dev@postgres:5432/headband_db
+      DATABASE_URL: mysql://root:mysql_dev@mysql:3306/headband_db
       REDIS_URL: redis://:redis_password_dev@redis:6379
       JWT_SECRET: dev_jwt_secret_key_change_in_production
       LOG_LEVEL: debug
       WORKER_CONCURRENCY: 4
     depends_on:
-      postgres:
-        condition: service_healthy
+      mysql:
+        condition: service_started
       redis:
         condition: service_healthy
     volumes:
@@ -186,5 +178,5 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
+  mysql_data:
   redis_data:

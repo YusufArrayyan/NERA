@@ -1,19 +1,20 @@
 # Production stack for a Hostinger VPS: docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 services:
-  postgres:
-    image: postgres:16-alpine
+  mysql:
+    image: mysql:8.4
     restart: unless-stopped
     environment:
-      POSTGRES_USER: nera
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: nera
+      MYSQL_DATABASE: nera
+      MYSQL_USER: nera
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nera"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   backend:
     build: ./backend
@@ -21,12 +22,12 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_URL: postgresql://nera:${POSTGRES_PASSWORD}@postgres:5432/nera
+      DATABASE_URL: mysql://nera:${DB_PASSWORD}@mysql:3306/nera
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
       CORS_ORIGIN: https://${DOMAIN:?set DOMAIN}
       APP_URL: https://${DOMAIN}
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
 
   frontend:
@@ -59,6 +60,6 @@ services:
       - backend
 
 volumes:
-  postgres_data:
+  mysql_data:
   caddy_data:
   caddy_config:

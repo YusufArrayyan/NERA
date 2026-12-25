@@ -1,31 +1,59 @@
-# Deploy NERA ke Hostinger (VPS)
+# Deploy NERA ke Hostinger Shared/Business Hosting (Node.js)
 
-NERA butuh PostgreSQL + server Node.js (NestJS + WebSocket), jadi pakai **Hostinger VPS** (paket KVM 1/2, template *Ubuntu 24.04 with Docker*). Shared/Web Hosting biasa tidak cocok (hanya MySQL, tanpa WebSocket persisten).
+Target: **nera.muarra.my.id** (frontend) + **api-nera.muarra.my.id** (backend API).
+Database: **MySQL** bawaan Hostinger (skema Prisma sudah dipindah dari PostgreSQL ke MySQL).
+Syarat: paket yang punya menu **Websites > Node.js Apps** (Business / Cloud). Paket Single/Premium tidak punya.
 
-## 1. DNS
-Di hPanel > Domain > DNS, buat record **A**: `nera` (menjadi nera.muarra.my.id) -> IP VPS.
+## 1. Subdomain & database (hPanel)
+1. **Domains > Subdomains**: buat `nera` dan `api-nera` di `muarra.my.id`.
+2. **Databases > MySQL Databases**: buat database + user. Catat nama DB, user, password. Host biasanya `localhost`.
 
-## 2. Di VPS (SSH)
-```bash
-git clone https://github.com/YusufArrayyan/NERA.git && cd NERA
-cp .env.production.example .env.production
-nano .env.production          # isi DOMAIN, POSTGRES_PASSWORD, JWT_SECRET
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+## 2. Backend (api-nera.muarra.my.id)
+**Websites > Add Website > Node.js Apps > Import Git Repository** -> `https://github.com/YusufArrayyan/NERA.git`, branch `main`.
+
+| Setting | Nilai |
+|---|---|
+| Subdomain | api-nera.muarra.my.id |
+| Root directory | `backend` |
+| Node version | 20 atau 22 |
+| Build command | `npm install && npm run build:hosting` |
+| Start command | `npm run start:hosting` |
+
+Environment variables:
 ```
-HTTPS (Let's Encrypt) diurus otomatis oleh Caddy. Pastikan port 80/443 terbuka (hPanel > VPS > Firewall).
-
-## 3. Cek
-- `https://DOMAIN` -> aplikasi
-- `https://DOMAIN/docs` -> Swagger
-- `docker compose -f docker-compose.prod.yml logs -f backend`
-
-## Update
-```bash
-git pull && docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+NODE_ENV=production
+DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/NAMA_DB
+JWT_SECRET=<hasil: openssl rand -hex 48>
+CORS_ORIGIN=https://nera.muarra.my.id
+APP_URL=https://nera.muarra.my.id
 ```
+Saat start, tabel dibuat otomatis (`prisma db push`). Cek `https://api-nera.muarra.my.id/docs`.
 
-## Seed data awal (opsional)
-```bash
-docker compose -f docker-compose.prod.yml exec backend npx prisma db seed
+## 3. Frontend (nera.muarra.my.id)
+Tambah Node.js App kedua dari repo yang sama:
+
+| Setting | Nilai |
+|---|---|
+| Subdomain | nera.muarra.my.id |
+| Root directory | `frontend` |
+| Build command | `npm install && npm run build` |
+| Start command | `npm start` |
+
+Environment variables (harus ada **sebelum build**, karena `NEXT_PUBLIC_*` ditanam saat build):
 ```
-(seed memakai ts-node; jalankan dari mesin dev dengan DATABASE_URL ke server bila gagal di container.)
+NODE_ENV=production
+NEXT_PUBLIC_API_URL=https://api-nera.muarra.my.id
+NEXT_PUBLIC_WS_URL=https://api-nera.muarra.my.id
+BACKEND_URL=https://api-nera.muarra.my.id
+NEXT_PUBLIC_APP_NAME=NERA
+```
+Aktifkan SSL gratis untuk kedua subdomain (hPanel > Security > SSL).
+
+## Catatan
+- Jika menu Root directory tidak ada pada importer, unggah isi folder `backend` / `frontend` sebagai aplikasi terpisah (zip), perintahnya sama.
+- WebSocket (EEG realtime) belum tentu didukung shared hosting; socket.io otomatis jatuh ke polling.
+- Update: push ke GitHub lalu **Redeploy** di hPanel.
+
+## Alternatif: VPS + Docker
+`docker-compose.prod.yml` + `Caddyfile` tetap tersedia (lihat `.env.production.example`):
+`docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`

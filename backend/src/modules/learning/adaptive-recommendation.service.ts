@@ -401,7 +401,7 @@ export class AdaptiveRecommendationService {
       const content = await this.prisma.learningContent.findFirst({
         where: {
           tags: {
-            has: tag,
+            array_contains: tag,
           },
           isPublished: true,
           deletedAt: null,

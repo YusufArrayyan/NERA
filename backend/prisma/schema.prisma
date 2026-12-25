@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url       = env("DATABASE_URL")
 }
 
@@ -123,7 +123,7 @@ enum MoodType {
 // ─── USER & AUTH ────────────────────────────
 
 model User {
-  id              String    @id @default(uuid()) @db.Uuid
+  id              String    @id @default(uuid())
   email           String    @unique
   passwordHash    String
   name            String
@@ -167,9 +167,9 @@ model User {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   token     String   @unique
-  userId    String   @db.Uuid
+  userId    String  
   expiresAt DateTime
   revoked   Boolean  @default(false)
   createdAt DateTime @default(now())
@@ -182,9 +182,9 @@ model RefreshToken {
 }
 
 model ParentChild {
-  id        String   @id @default(uuid()) @db.Uuid
-  parentId  String   @db.Uuid
-  childId   String   @db.Uuid
+  id        String   @id @default(uuid())
+  parentId  String  
+  childId   String  
   createdAt DateTime @default(now())
 
   parent User @relation("ParentRelation", fields: [parentId], references: [id], onDelete: Cascade)
@@ -195,9 +195,9 @@ model ParentChild {
 }
 
 model TeacherStudent {
-  id        String   @id @default(uuid()) @db.Uuid
-  teacherId String   @db.Uuid
-  studentId String   @db.Uuid
+  id        String   @id @default(uuid())
+  teacherId String  
+  studentId String  
   createdAt DateTime @default(now())
 
   teacher User @relation("MonitoringTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
@@ -210,7 +210,7 @@ model TeacherStudent {
 // ─── ROLES & PERMISSIONS ───────────────────
 
 model Permission {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   role      UserRole
   action    String   // e.g. "read", "write", "delete", "manage"
   resource  String   // e.g. "users", "sessions", "analytics"
@@ -223,12 +223,12 @@ model Permission {
 // ─── EEG & SESSIONS ────────────────────────
 
 model Session {
-  id            String        @id @default(uuid()) @db.Uuid
-  userId        String        @db.Uuid
+  id            String        @id @default(uuid())
+  userId        String       
   status        SessionStatus @default(ACTIVE)
   learningMode  LearningMode  @default(VISUAL)
   focusCategory FocusCategory?
-  contentId     String?       @db.Uuid
+  contentId     String?      
   startTime     DateTime      @default(now())
   endTime       DateTime?
   duration      Int?          // seconds
@@ -257,8 +257,8 @@ model Session {
 }
 
 model EegLog {
-  id            String   @id @default(uuid()) @db.Uuid
-  sessionId     String   @db.Uuid
+  id            String   @id @default(uuid())
+  sessionId     String  
   alpha         Float    // µV² power
   beta          Float
   theta         Float
@@ -276,8 +276,8 @@ model EegLog {
 }
 
 model EegProcessed {
-  id            String        @id @default(uuid()) @db.Uuid
-  sessionId     String        @db.Uuid
+  id            String        @id @default(uuid())
+  sessionId     String       
   focusIndex    Float         // 0-100
   stressIndex   Float         // 0-100
   fRatio        Float         // P_beta / (P_alpha + P_theta)
@@ -298,10 +298,10 @@ model EegProcessed {
 // ─── DEVICE & SIMULATOR ────────────────────
 
 model DeviceProvider {
-  id        String     @id @default(uuid()) @db.Uuid
+  id        String     @id @default(uuid())
   name      String
   type      DeviceType @default(SIMULATOR)
-  config    Json       @default("{}")
+  config    Json?
   isActive  Boolean    @default(true)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -310,7 +310,7 @@ model DeviceProvider {
 }
 
 model SimulatorConfig {
-  id           String           @id @default(uuid()) @db.Uuid
+  id           String           @id @default(uuid())
   name         String
   pattern      SimulatorPattern @default(MODERATE_FOCUS)
   samplingRate Int              @default(256) // Hz
@@ -327,14 +327,14 @@ model SimulatorConfig {
 // ─── LEARNING CONTENT ──────────────────────
 
 model LearningContent {
-  id          String      @id @default(uuid()) @db.Uuid
+  id          String      @id @default(uuid())
   title       String
   description String?
   type        ContentType @default(TEXT)
   content     Json        // Flexible content structure
   difficulty  Int         @default(1) // 1-5
   duration    Int?        // estimated minutes
-  tags        String[]
+  tags        Json?
   thumbnail   String?
   isPublished Boolean     @default(true)
   createdAt   DateTime    @default(now())
@@ -352,9 +352,9 @@ model LearningContent {
 // ─── AI & RECOMMENDATIONS ──────────────────
 
 model Recommendation {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @db.Uuid
-  sessionId  String?  @db.Uuid
+  id         String   @id @default(uuid())
+  userId     String  
+  sessionId  String? 
   type       String   // "learning", "break", "study_tip", "focus_improvement", "stress_relief"
   title      String
   content    String
@@ -375,14 +375,14 @@ model Recommendation {
 // ─── JOURNAL ───────────────────────────────
 
 model Journal {
-  id          String    @id @default(uuid()) @db.Uuid
-  userId      String    @db.Uuid
+  id          String    @id @default(uuid())
+  userId      String   
   mood        MoodType?
   title       String?
   content     String
   eegSummary  Json?     // AI-generated summary of day's EEG data
   aiGenerated Boolean   @default(false)
-  tags        String[]
+  tags        Json?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
@@ -398,7 +398,7 @@ model Journal {
 // ─── GAMIFICATION ──────────────────────────
 
 model Achievement {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   name        String
   description String
   icon        String   @default("🏆")
@@ -414,9 +414,9 @@ model Achievement {
 }
 
 model UserAchievement {
-  id            String   @id @default(uuid()) @db.Uuid
-  userId        String   @db.Uuid
-  achievementId String   @db.Uuid
+  id            String   @id @default(uuid())
+  userId        String  
+  achievementId String  
   earnedAt      DateTime @default(now())
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -427,8 +427,8 @@ model UserAchievement {
 }
 
 model Gamification {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String   @unique @db.Uuid
+  id         String   @id @default(uuid())
+  userId     String   @unique
   xp         Int      @default(0)
   coins      Int      @default(0)
   level      Int      @default(1)
@@ -446,9 +446,9 @@ model Gamification {
 }
 
 model Reward {
-  id        String     @id @default(uuid()) @db.Uuid
-  userId    String     @db.Uuid
-  sessionId String?    @db.Uuid
+  id        String     @id @default(uuid())
+  userId    String    
+  sessionId String?   
   type      RewardType
   xpAmount  Int        @default(0)
   coinAmount Int       @default(0)
@@ -464,7 +464,7 @@ model Reward {
 }
 
 model Mission {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   title       String
   description String
   criteria    Json     // { type: "focus_minutes", threshold: 30 }
@@ -481,8 +481,8 @@ model Mission {
 // ─── NOTIFICATIONS ─────────────────────────
 
 model Notification {
-  id        String              @id @default(uuid()) @db.Uuid
-  userId    String              @db.Uuid
+  id        String              @id @default(uuid())
+  userId    String             
   type      NotificationType
   channel   NotificationChannel @default(IN_APP)
   title     String
@@ -503,9 +503,9 @@ model Notification {
 // ─── INTERVENTIONS ─────────────────────────
 
 model Intervention {
-  id         String               @id @default(uuid()) @db.Uuid
-  fromUserId String               @db.Uuid
-  toUserId   String               @db.Uuid
+  id         String               @id @default(uuid())
+  fromUserId String              
+  toUserId   String              
   type       String               // "recommendation", "warning", "support", "counseling"
   title      String
   notes      String
@@ -528,8 +528,8 @@ model Intervention {
 // ─── ANALYTICS ─────────────────────────────
 
 model Analytics {
-  id        String          @id @default(uuid()) @db.Uuid
-  userId    String          @db.Uuid
+  id        String          @id @default(uuid())
+  userId    String         
   period    AnalyticsPeriod
   date      DateTime        // Period start date
   metrics   Json            // Flexible metrics object
@@ -545,8 +545,8 @@ model Analytics {
 // ─── LOGS ──────────────────────────────────
 
 model ActivityLog {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String?  @db.Uuid
+  id        String   @id @default(uuid())
+  userId    String? 
   action    String   // "login", "session_start", "page_view", etc.
   resource  String?
   metadata  Json?
@@ -563,8 +563,8 @@ model ActivityLog {
 }
 
 model AuditLog {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String?  @db.Uuid
+  id        String   @id @default(uuid())
+  userId    String? 
   action    String
   resource  String
   oldValue  Json?
@@ -581,7 +581,7 @@ model AuditLog {
 // ─── SETTINGS ──────────────────────────────
 
 model Setting {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   key       String   @unique
   value     Json
   category  String   @default("general")
