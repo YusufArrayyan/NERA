@@ -6,7 +6,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3001';
+// Same origin in production (reverse-proxied by Next); localhost backend in dev.
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3001');
 
 interface EEGData {
   raw: {
@@ -62,7 +63,7 @@ export function useEEGWebSocket(options: UseEEGWebSocketOptions = {}) {
 
     try {
       const socket = io(`${WS_URL}/eeg`, {
-        transports: ['websocket', 'polling'],
+        transports: ['polling', 'websocket'],
         reconnection: true,
         reconnectionAttempts: 5,
         reconnectionDelay: 1000,

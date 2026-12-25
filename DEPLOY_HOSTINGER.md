@@ -1,65 +1,44 @@
-# Deploy NERA ke Hostinger Shared/Business Hosting (Node.js)
+# Deploy NERA ke Hostinger (shared hosting, Node.js) - satu subdomain
 
-Target: **nera.muarra.my.id** (frontend) + **api-nera.muarra.my.id** (backend API).
-Database: **MySQL** bawaan Hostinger (skema Prisma sudah dipindah dari PostgreSQL ke MySQL).
-Syarat: paket yang punya menu **Websites > Node.js Apps** (Business / Cloud). Paket Single/Premium tidak punya.
+Hasil akhir: **https://nera.muarra.my.id** menjalankan frontend + API sekaligus (satu aplikasi Node.js, tanpa subdomain API terpisah, tanpa CORS).
+Database: MySQL bawaan Hostinger. Syarat: paket yang punya **Websites > Node.js Apps** (Business / Cloud).
 
-## 1. Subdomain & database (hPanel)
-1. **Domains > Subdomains**: buat `nera` dan `api-nera` di `muarra.my.id`.
-2. **Databases > MySQL Databases**: buat database + user. Catat nama DB, user, password. Host biasanya `localhost`.
+## 1. Siapkan di hPanel
+1. **Domains > Subdomains**: buat `nera` di `muarra.my.id`.
+2. **Databases > MySQL Databases**: buat database + user. Catat nama DB, user, password.
 
-## 2. Backend (api-nera.muarra.my.id)
-**Websites > Add Website > Node.js Apps > Import Git Repository** -> `https://github.com/YusufArrayyan/NERA.git`, branch `main`.
-
-| Setting | Nilai |
-|---|---|
-| Subdomain | api-nera.muarra.my.id |
-| Root directory | `backend` |
-| Node version | 20 atau 22 |
-| Build command | `npm install && npm run build:hosting` |
-| Start command | `npm run start:hosting` |
-
-Environment variables:
-```
-NODE_ENV=production
-DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/NAMA_DB?connection_limit=5&pool_timeout=20
-JWT_SECRET=<hasil: openssl rand -hex 48>
-CORS_ORIGIN=https://nera.muarra.my.id
-APP_URL=https://nera.muarra.my.id
-```
-Saat start, tabel dibuat otomatis (`prisma db push`). Cek `https://api-nera.muarra.my.id/docs`.
-
-## 3. Frontend (nera.muarra.my.id)
-Tambah Node.js App kedua dari repo yang sama:
+## 2. Buat Node.js App
+**Websites > Add Website > Node.js Apps > Import Git Repository**: `https://github.com/YusufArrayyan/NERA.git`, branch `main`.
 
 | Setting | Nilai |
 |---|---|
 | Subdomain | nera.muarra.my.id |
-| Root directory | `frontend` |
-| Build command | `npm install && npm run build` |
+| Root directory | `/` (root repo) |
+| Node version | 20 atau 22 |
+| Build command | `npm run build` |
 | Start command | `npm start` |
 
-Environment variables (harus ada **sebelum build**, karena `NEXT_PUBLIC_*` ditanam saat build):
+## 3. Environment variables
 ```
 NODE_ENV=production
-NEXT_PUBLIC_API_URL=https://api-nera.muarra.my.id
-NEXT_PUBLIC_WS_URL=https://api-nera.muarra.my.id
-BACKEND_URL=https://api-nera.muarra.my.id
-NEXT_PUBLIC_APP_NAME=NERA
+DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/NAMA_DB?connection_limit=5&pool_timeout=20
+JWT_SECRET=<string acak panjang, mis. hasil openssl rand -hex 48>
+CORS_ORIGIN=https://nera.muarra.my.id
+APP_URL=https://nera.muarra.my.id
 ```
-Aktifkan SSL gratis untuk kedua subdomain (hPanel > Security > SSL).
+Jangan isi `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_WS_URL` (kosong = otomatis memakai domain yang sama).
 
-## Performa & keamanan (sudah diatur di kode)
-- Kompresi gzip, header keamanan (HSTS, nosniff, dll), cache aset statis 1 tahun, `lucide-react`/`recharts` di-tree-shake.
-- `connection_limit=5` menjaga koneksi MySQL tetap di bawah batas shared hosting.
-- Backend memakai `helmet`, CORS terbatas ke `https://nera.muarra.my.id`, dan `JWT_SECRET` wajib di production.
-- Setelah deploy, aktifkan **Cloudflare/CDN** atau fitur cache hPanel bila tersedia.
+## 4. Deploy
+Klik **Deploy**, lalu aktifkan SSL (hPanel > Security > SSL) untuk subdomain. Tabel database dibuat otomatis saat start.
+Cek: `https://nera.muarra.my.id` (aplikasi) dan `https://nera.muarra.my.id/api/health` (frontend OK).
 
-## Catatan
-- Jika menu Root directory tidak ada pada importer, unggah isi folder `backend` / `frontend` sebagai aplikasi terpisah (zip), perintahnya sama.
-- WebSocket (EEG realtime) belum tentu didukung shared hosting; socket.io otomatis jatuh ke polling.
-- Update: push ke GitHub lalu **Redeploy** di hPanel.
+## Cara kerja
+`start.js` menjalankan API NestJS di port internal 3001 dan Next.js di port publik `$PORT`. Next meneruskan `/api/v1/*` dan `/socket.io/*` ke API.
+
+## Troubleshooting
+- 503 / aplikasi tidak naik: lihat **Logs** di Node.js App; biasanya `DATABASE_URL` salah.
+- Build kehabisan memori: jalankan build sekali lagi, atau unggah folder hasil build.
+- Update: push ke GitHub lalu **Redeploy**.
 
 ## Alternatif: VPS + Docker
-`docker-compose.prod.yml` + `Caddyfile` tetap tersedia (lihat `.env.production.example`):
-`docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
+`docker-compose.prod.yml` + `Caddyfile` tetap tersedia (lihat `.env.production.example`).

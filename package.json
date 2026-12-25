@@ -1,0 +1,10 @@
+{
+  "name": "nera",
+  "private": true,
+  "description": "NERA single-host launcher (Next.js frontend + NestJS API) for Hostinger Node.js hosting",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm --prefix backend install && npm --prefix backend run build:hosting && npm --prefix frontend install && npm --prefix frontend run build",
+    "start": "node start.js"
+  }
+}

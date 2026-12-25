@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts', 'date-fns'],
   },
+  // Single-host deployment: the NestJS API runs beside Next on an internal port.
+  async rewrites() {
+    const backend = process.env.BACKEND_URL || 'http://127.0.0.1:3001';
+    return [{ source: '/socket.io/:path*', destination: `${backend}/socket.io/:path*` }];
+  },
   async headers() {
     const security = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
