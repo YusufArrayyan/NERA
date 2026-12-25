@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+// Server-side backend origin. Set BACKEND_URL on the host (e.g. https://api.example.com).
+const BACKEND_URL = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://backend:3001').replace(/\/+$/, '').replace(/\/api\/v1$/, '');
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
@@ -7,9 +10,9 @@ export async function POST(
   try {
     const { path } = await params;
     const pathname = path.join('/');
-    const backendUrl = `http://backend:3001/api/v1/${pathname}`;
+    const backendUrl = `${BACKEND_URL}/api/v1/${pathname}`;
     
-    console.log('🔗 Proxying POST to:', backendUrl);
+    if (process.env.NODE_ENV !== 'production') console.log('🔗 Proxying POST to:', backendUrl);
     
     const body = await request.text();
     const headers = new Headers();
@@ -55,9 +58,9 @@ export async function GET(
   try {
     const { path } = await params;
     const pathname = path.join('/');
-    const backendUrl = `http://backend:3001/api/v1/${pathname}`;
+    const backendUrl = `${BACKEND_URL}/api/v1/${pathname}`;
     
-    console.log('🔗 Proxying GET to:', backendUrl);
+    if (process.env.NODE_ENV !== 'production') console.log('🔗 Proxying GET to:', backendUrl);
     
     const headers = new Headers();
     
@@ -98,7 +101,7 @@ export async function PUT(
   try {
     const { path } = await params;
     const pathname = path.join('/');
-    const backendUrl = `http://backend:3001/api/v1/${pathname}`;
+    const backendUrl = `${BACKEND_URL}/api/v1/${pathname}`;
     
     const body = await request.text();
     const headers = new Headers();
@@ -143,7 +146,7 @@ export async function DELETE(
   try {
     const { path } = await params;
     const pathname = path.join('/');
-    const backendUrl = `http://backend:3001/api/v1/${pathname}`;
+    const backendUrl = `${BACKEND_URL}/api/v1/${pathname}`;
     
     const headers = new Headers();
     

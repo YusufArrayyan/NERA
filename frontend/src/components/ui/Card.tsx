@@ -6,6 +6,7 @@ interface CardProps {
   children: React.ReactNode;
   className?: string;
   variant?: 'default' | 'elevated' | 'outlined';
+  onClick?: () => void;
 }
 
 const cardVariants: Record<string, string> = {
@@ -14,9 +15,15 @@ const cardVariants: Record<string, string> = {
   outlined: 'bg-white border-2 border-neutral-300 rounded-lg',
 };
 
-export function Card({ children, className = '', variant = 'default' }: CardProps) {
+export function Card({ children, className = '', variant = 'default', onClick }: CardProps) {
   return (
-    <div className={`${cardVariants[variant]} ${className}`}>
+    <div
+      className={`${cardVariants[variant]} ${className}`}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
+    >
       {children}
     </div>
   );

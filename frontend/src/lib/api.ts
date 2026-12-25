@@ -2,7 +2,6 @@ export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
   // Use relative path - Next.js will proxy to backend via rewrites
   const fullUrl = `/api/v1${endpoint}`;
   
-  console.log('🔗 API Call:', fullUrl); // DEBUG
   
   // Add auth header if token exists in localStorage
   let token = null;

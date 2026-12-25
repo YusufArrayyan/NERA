@@ -10,12 +10,15 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Security
-  // app.use(helmet()); // Disabled for local testing
+  app.use(helmet());
   app.use(compression());
   app.use(cookieParser());
 
   // CORS
-  const corsOrigin = process.env.CORS_ORIGIN || 'https://nera-learning.vercel.app';
+  const corsOrigin = (process.env.CORS_ORIGIN || process.env.CORS_ORIGINS || 'https://nera-learning.vercel.app')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   app.enableCors({
     origin: corsOrigin,
     credentials: true,

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Zap, Battery, Bluetooth, Settings, AlertCircle, CheckCircle, Radio, Smartphone } from 'lucide-react';
+import { Zap, Battery, Bluetooth, Settings, AlertCircle, CheckCircle, Radio, Smartphone, Signal } from 'lucide-react';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -263,7 +263,3 @@ export function HardwareCalibrationStitchV2() {
   );
 }
 
-// Helper component
-function Signal() {
-  return <Radio className="w-5 h-5" />;
-}
