@@ -7,6 +7,7 @@ import { ServiceWorkerProvider } from "@/components/ServiceWorkerProvider";
 const font = Plus_Jakarta_Sans({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://nera.muarra.my.id"),
   title: "NERA - Neuro-Adaptive Cloud Learning",
   description: "Platform pembelajaran berbasis EEG untuk meningkatkan fokus dan performa belajar",
   manifest: "/manifest.json",
@@ -28,11 +29,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'NERA - Neuro-Adaptive Cloud Learning',
     description: 'Platform pembelajaran berbasis EEG untuk meningkatkan fokus dan performa belajar',
-    url: 'https://nera-learning.vercel.app',
+    url: 'https://nera.muarra.my.id',
     siteName: 'NERA',
     images: [
       {
-        url: 'https://nera-learning.vercel.app/nera-logo.svg',
+        url: 'https://nera.muarra.my.id/nera-logo.svg',
         width: 1200,
         height: 630,
         alt: 'NERA - Neuro-Adaptive Cloud Learning',
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'NERA - Neuro-Adaptive Cloud Learning',
     description: 'Platform pembelajaran berbasis EEG untuk meningkatkan fokus dan performa belajar',
-    images: ['https://nera-learning.vercel.app/nera-logo.svg'],
+    images: ['https://nera.muarra.my.id/nera-logo.svg'],
   },
 };
 

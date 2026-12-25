@@ -22,7 +22,7 @@ Syarat: paket yang punya menu **Websites > Node.js Apps** (Business / Cloud). Pa
 Environment variables:
 ```
 NODE_ENV=production
-DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/NAMA_DB
+DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/NAMA_DB?connection_limit=5&pool_timeout=20
 JWT_SECRET=<hasil: openssl rand -hex 48>
 CORS_ORIGIN=https://nera.muarra.my.id
 APP_URL=https://nera.muarra.my.id
@@ -48,6 +48,12 @@ BACKEND_URL=https://api-nera.muarra.my.id
 NEXT_PUBLIC_APP_NAME=NERA
 ```
 Aktifkan SSL gratis untuk kedua subdomain (hPanel > Security > SSL).
+
+## Performa & keamanan (sudah diatur di kode)
+- Kompresi gzip, header keamanan (HSTS, nosniff, dll), cache aset statis 1 tahun, `lucide-react`/`recharts` di-tree-shake.
+- `connection_limit=5` menjaga koneksi MySQL tetap di bawah batas shared hosting.
+- Backend memakai `helmet`, CORS terbatas ke `https://nera.muarra.my.id`, dan `JWT_SECRET` wajib di production.
+- Setelah deploy, aktifkan **Cloudflare/CDN** atau fitur cache hPanel bila tersedia.
 
 ## Catatan
 - Jika menu Root directory tidak ada pada importer, unggah isi folder `backend` / `frontend` sebagai aplikasi terpisah (zip), perintahnya sama.
