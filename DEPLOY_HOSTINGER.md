@@ -3,7 +3,7 @@
 NERA butuh PostgreSQL + server Node.js (NestJS + WebSocket), jadi pakai **Hostinger VPS** (paket KVM 1/2, template *Ubuntu 24.04 with Docker*). Shared/Web Hosting biasa tidak cocok (hanya MySQL, tanpa WebSocket persisten).
 
 ## 1. DNS
-Di hPanel > Domain > DNS, buat record **A**: `nera` (atau `@`) -> IP VPS.
+Di hPanel > Domain > DNS, buat record **A**: `@` (untuk muarra.my.id) atau `nera` (untuk nera.muarra.my.id) -> IP VPS.
 
 ## 2. Di VPS (SSH)
 ```bash
